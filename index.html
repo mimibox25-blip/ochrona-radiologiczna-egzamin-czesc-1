@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Ochrona Radiologiczna - 115 Pytań</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; line-height: 1.6; background: #f0f2f5; color: #1c1e21; max-width: 900px; margin: 0 auto; padding: 20px; }
+        .header { background: #d32f2f; color: white; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 20px; }
+        .stats { position: sticky; top: 10px; background: #333; color: white; padding: 15px; border-radius: 8px; text-align: center; z-index: 100; margin-bottom: 20px; }
+        .question-card { background: white; padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-left: 5px solid #d32f2f; }
+        .question-text { font-weight: bold; font-size: 1.1em; margin-bottom: 15px; }
+        .option { display: block; padding: 10px 15px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; background: #fff; }
+        .option:hover { background: #f8f9fa; }
+        .correct { background: #d4edda !important; border-color: #28a745 !important; color: #155724; font-weight: bold; }
+        .incorrect { background: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        .explanation { margin-top: 10px; padding: 12px; border-radius: 8px; background: #fff3e0; border-left: 4px solid #ff9800; display: none; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Test Wiedzy: Ochrona Radiologiczna</h1>
+    <p>115 pytań </p>
+</div>
+
+<div class="stats" id="stats">Postęp: 0 / 115 | Wynik: 0</div>
+
+<div id="quiz-container"></div>
+
+<script>
+const quizData = [
+    { q: "Kiedy Roentgen odkrył nowy rodzaj promieniowania?", a: "8 listopada 1895 r.", o: ["28 grudnia 1895 r.", "1 stycznia 1901 r.", "8 listopada 1901 r."], e: "Odkrycia dokonano 8 listopada na uniwersytecie w Würzburgu." },
+    { q: "Gdzie Roentgen odkrył promieniowanie X?", a: "Na uniwersytecie w Würzburgu", o: ["W Berlinie", "W Monachium", "W Sztokholmie"], e: "To tam znajdowało się laboratorium fizyka." },
+    { q: "W którym roku Roentgen otrzymał Nagrodę Nobla?", a: "1901", o: ["1895", "1900", "1905"], e: "Była to pierwsza w historii Nagroda Nobla z fizyki." },
+    { q: "Jakiej lampy używał Roentgen podczas odkrycia?", a: "Lampy Crookesa", o: ["Lampy Coolidge'a", "Lampy neonowej", "Lampy elektronowej"], e: "Lampa Crookesa to rura próżniowa z dwiema elektrodami." },
+    { q: "Jaką nazwę promieniowania zaproponował sam odkrywca?", a: "Promieniowanie X", o: ["Promieniowanie rentgenowskie", "Promieniowanie katodowe", "Promieniowanie jonizujące"], e: "Nazwa 'X' miała oznaczać nieznany rodzaj promieniowania." },
+    { q: "Gdzie głównie używa się nazwy 'promieniowanie rentgenowskie'?", a: "W Polsce i Niemczech", o: ["W USA i Anglii", "W całym świecie", "Tylko w Japonii"], e: "W większości krajów używa się nazwy 'X-ray'." },
+    { q: "Co przedstawiało pierwsze zdjęcie RTG wykonane przez Roentgena?", a: "Lewą dłoń jego żony Berthy", o: ["Jego własną klatkę piersiową", "Złamaną nogę pacjenta", "Klucze w pudełku"], e: "Zdjęcie przedstawiało dłoń z pierścieniem." },
+    { q: "Ile trwało naświetlanie dłoni Berthy Roentgen?", a: "Kilkanaście minut", o: ["Kilka sekund", "Ułamek sekundy", "Godzinę"], e: "Wówczas technologia wymagała bardzo długiej ekspozycji." },
+    { q: "Kiedy Roentgen opublikował artykuł o swoim odkryciu?", a: "28 grudnia 1895 r.", o: ["8 listopada 1895 r.", "1 stycznia 1896 r.", "28 grudnia 1901 r."], e: "Artykuł nosił tytuł 'O nowym rodzaju promieniowania'." },
+    { q: "Lampa rentgenowska składa się z dwóch elektrod zamkniętych w:", a: "Szklanej bańce z wysoką próżnią", o: ["Metalowej puszce z gazem", "Szklanej bańce z wodą", "Plastikowej obudowie"], e: "Wysoka próżnia jest niezbędna do swobodnego ruchu elektronów." },
+    { q: "Jak nazywa się ujemna elektroda w lampie?", a: "Katoda", o: ["Anoda", "Filtr", "Scyntylator"], e: "Katoda jest źródłem elektronów." },
+    { q: "Z czego wykonana jest spirala żarzenia w katodzie?", a: "Z wolframu", o: ["Z miedzi", "Z ołowiu", "Z aluminium"], e: "Wolfram ma bardzo wysoką temperaturę topnienia." },
+    { q: "Co powoduje prąd żarzenia płynący przez katodę?", a: "Rozgrzanie spirali i termoemisję elektronów", o: ["Wytworzenie pola magnetycznego", "Chłodzenie anody", "Emisję fotonów światła"], e: "To proces powstawania 'chmury' elektronów." },
+    { q: "Od czego zależy liczba wyemitowanych z katody elektronów?", a: "Od natężenia prądu żarzenia (mA)", o: ["Od wysokiego napięcia (kV)", "Od grubości filtra", "Od wielkości ogniska"], e: "Parametr mA (miliampery) decyduje o ilości elektronów." },
+    { q: "Jak nazywa się elektroda dodatnia?", a: "Anoda", o: ["Katoda", "Detektor", "Scyntylator"], e: "Elektrony z katody pędzą w stronę dodatniej anody." },
+    { q: "Z czego wykonana jest tarcza (lustro) anody?", a: "Z wolframu", o: ["Z miedzi", "Z ołowiu", "Z molibdenu "], e: " wolfram ze względu na wytrzymałość." },
+    { q: "Dlaczego w większości lamp stosuje się anodę wirującą?", a: "Aby zapobiec jej stopieniu przez ciepło", o: ["Aby elektrony trafiały w różne miejsca", "Aby skrócić czas zdjęcia", "Aby wytworzyć wirujące promieniowanie"], e: "Ciepło rozkłada się na większej powierzchni wirującego talerza." },
+    { q: "Jaki procent energii elektronów zamienia się w promieniowanie X?", a: "Mniej niż 2%", o: ["Około 50%", "Ponad 90%", "Dokładnie 10%"], e: "Większość energii (ponad 95%) zamienia się w ciepło." },
+    { q: "Promieniowanie X powstaje na anodzie w wyniku:", a: "Wyhamowania elektronów w materiale anody", o: ["Spalania wolframu", "Rozpadu jąder atomowych", "Odbicia światła"], e: "Gwałtowne hamowanie elektronów uwalnia energię w postaci fotonów." },
+    { q: "Co nadaje prędkość elektronom lecącym do anody?", a: "Wysokie napięcie (kV)", o: ["Natężenie prądu (mA)", "Czas ekspozycji (s)", "Próżnia"], e: "Wyższe napięcie kV to większa prędkość i energia elektronów." },
+    { q: "Co to jest promieniowanie hamowania (Bremsstrahlung)?", a: "Promieniowanie powstałe przez utratę energii kinetycznej elektronu", o: ["Promieniowanie tła", "Promieniowanie powstałe w filtrze", "Promieniowanie rozproszone"], e: "Główny sposób powstawania promieniowania w lampie." },
+    { q: "Jak powstaje promieniowanie charakterystyczne?", a: "Przez przeskoki elektronów na niższe powłoki w atomach anody", o: ["Przez hamowanie elektronu przy jądrze", "Przez rozpad radonu", "Przez odbicie od pacjenta"], e: "Energia fotonu zależy tu od różnicy poziomów energetycznych atomu." },
+    { q: "Co decyduje o przenikliwości (twardości) wiązki rtg?", a: "Napięcie anodowe (U)", o: ["Natężenie prądu (I)", "Czas ekspozycji (t)", "Wielkość pacjenta"], e: "Wyższe napięcie (kV) tworzy bardziej przenikliwe fotony." },
+    { q: "Od czego zależy wielkość dawki aplikowanej pacjentowi?", a: "Od napięcia (U), natężenia (I) i czasu (t)", o: ["Tylko od napięcia", "Tylko od czasu", "Tylko od wielkości lampy"], e: "Zwiększenie każdego z tych parametrów zwiększa dawkę." },
+    { q: "Co to jest promieniowanie 'miękkie'?", a: "Promieniowanie o energii poniżej 10 keV", o: ["Promieniowanie tła", "Promieniowanie o bardzo wysokiej energii", "Promieniowanie widzialne"], e: "Jest ono silnie pochłaniane przez skórę i nie przydaje się w diagnostyce." },
+    { q: "Dlaczego promieniowanie miękkie jest niekorzystne?", a: "Obciąża pacjenta dawką bez korzyści diagnostycznych", o: ["Niszczy lampę rtg", "Powoduje zniekształcenie obrazu", "Jest zbyt drogie"], e: "Foton ten nie dociera do detektora, więc nie tworzy obrazu." },
+    { q: "Jak usuwa się promieniowanie miękkie z wiązki?", a: "Za pomocą filtrów absorpcyjnych", o: ["Za pomocą kratki Buckiego", "Zwiększając próżnię", "Zmniejszając mA"], e: "Filtry w postaci blaszek aluminiowych lub miedzianych 'czyszczą' wiązkę." },
+    { q: "Gdzie umieszcza się filtry rtg?", a: "W poprzek wiązki głównej", o: ["Za pacjentem", "Wewnątrz anody", "Na monitorze technika"], e: "Filtry muszą stać na drodze promieni uciekających z lampy." },
+    { q: "Co to jest fala elektromagnetyczna?", a: "Rozchodzące się w przestrzeni zaburzenie pola elektromagnetycznego", o: ["Strumień cząstek ołowiu", "Rodzaj fali dźwiękowej", "Ruch elektronów w kablu"], e: "Składowa elektryczna i magnetyczna indukują się wzajemnie." },
+    { q: "Właściwości fal elektromagnetycznych zależą od:", a: "Długości fali", o: ["Koloru obudowy", "Wagi lampy", "Rodzaju prądu w gniazdku"], e: "Krótsza fala to zazwyczaj większa energia." },
+    { q: "Które z wymienionych jest falą elektromagnetyczną?", a: "Wszystkie wymienione ", o: ["Tylko promieniowanie rtg", "Tylko światło widzialne", "Tylko fale radiowe"], e: "Cały szereg od fal radiowych po promieniowanie kosmiczne." },
+    { q: "Jak nazywa się porcja energii promieniowania?", a: "Foton", o: ["Elektron", "Proton", "Jon"], e: "W opisie kwantowym promieniowanie to strumień fotonów." },
+    { q: "Energia fotonu jest odwrotnie proporcjonalna do:", a: "Długości fali", o: ["Prędkości światła", "Wysokiego napięcia", "Czasu ekspozycji"], e: "Im krótsza fala, tym większa energia fotonu." },
+    { q: "Na czym polega jonizacja?", a: "Na oderwaniu przynajmniej jednego elektronu od atomu", o: ["Na ogrzaniu atomu", "Na połączeniu dwóch atomów", "Na zmianie koloru materii"], e: "Z obojętnego atomu powstaje para jonów (dodatni i ujemny)." },
+    { q: "Promieniowanie alfa to cząsteczka", a: "Helu (He)", o: ["Ołowiu (Pb)", "Wodoru (H)", "Wolframu (W)"], e: "Zawsze Hel" },
+    { q: "Promieniowanie rtg jest promieniowaniem jonizującym, bo:", a: "Jego fotony mają wysoką energię", o: ["Jest niewidzialne", "Powstaje w lampie", "Przechodzi przez ołów"], e: "Energia ta wystarcza do wywołania jonizacji ośrodka." },
+    { q: "Wymień dwa procesy pochłaniania promieniowania rtg w materii:", a: "Efekt fotoelektryczny i efekt Comptona", o: ["Parowanie i skraplanie", "Jonizacja i termoemisja", "Filtracja i kolimacja"], e: "To dwa podstawowe zjawiska opisane w rozdziale 'Pochłanianie'." },
+    { q: "Na czym polega efekt fotoelektryczny?", a: "Na przekazaniu elektronowi całej energii fotonu", o: ["Na rozproszeniu fotonu", "Na produkcji ciepła w lampie", "Na zmianie koloru kości"], e: "Wiązanie elektronu zostaje zerwane, a foton znika." },
+    { q: "Który efekt jest wykorzystywany do obrazowania rtg?", a: "Efekt fotoelektryczny", o: ["Efekt Comptona", "Efekt Dopplera", "Termoemisja"], e: "Dzięki niemu uzyskujemy kontrast między tkankami." },
+    { q: "Na czym polega efekt Comptona (rozpraszanie)?", a: "Foton przekazuje elektronowi tylko część energii", o: ["Foton zostaje całkowicie pochłonięty", "Foton zamienia się w elektron", "Foton przyspiesza"], e: "Foton zachowuje się jak kula bilardowa i zmienia kierunek." },
+    { q: "Jak efekt Comptona wpływa na obraz rtg?", a: "Powoduje niekorzystne zaszumienie obrazu", o: ["Poprawia ostrość", "Zmienia kolory na zdjęciu", "Zmniejsza dawkę dla pacjenta"], e: "Rozproszone fotony trafiają w detektor w przypadkowych miejscach, psując obraz." },
+    { q: "Gdzie efekt Comptona występuje silniej?", a: "W tkankach miękkich", o: ["W kościach", "W ołowiu", "W metalowych implantach"], e: "Tkanki miękkie silniej rozpraszają promieniowanie." },
+    { q: "Dlaczego kości pochłaniają fotony silniej niż tkanki miękkie?", a: "Mają pierwiaski z większą liczbę atomową", o: ["Są twardsze", "Są zimniejsze", "Zawierają więcej wodoru"], e: "Duże atomy absorbują fotony X w większym stopniu." },
+    { q: "Z jakich atomów zbudowane są głównie tkanki miękkie?", a: "Z lekkich (wodór, tlen)", o: ["Z ciężkich (ołów)", "Z wapnia", "Z wolframu"], e: "Lekkie atomy absorbują mniej fotonów rtg." },
+    { q: "W jakim czasie od skończenia procedury zanika promieniowanie rozproszone?", a: "W chwili wyłączenia lampy rtg", o: ["Po 5 sekundach", "Po minucie", "Zależy od tuszy pacjenta"], e: "To ważne pytanie testowe – promieniowanie nie 'zostaje' w powietrzu." },
+    { q: "Do czego służą kratki przeciwrozprozeniowe?", a: "Do eliminacji fotonów rozproszonych", o: ["Do powiększania obrazu", "Do chłodzenia pacjenta", "Do zmiany napięcia kV"], e: "Kratka wyłapuje fotony lecące pod niewłaściwym kątem." },
+    { q: "Z czego składają się paski w kratce przeciwrozproszeniowej?", a: "Z ołowiu", o: ["Z aluminium", "Z plastiku", "Z miedzi"], e: "Ołów silnie pochłania promieniowanie." },
+    { q: "Jak nazywa się kratka ruchoma?", a: "Kratka Buckego", o: ["Kratka Roentgena", "Kratka Comptona", "Kratka Aluminiowa"], e: "Ruch poprzeczny pozwala usunąć obraz kratek ze zdjęcia." },
+    { q: "Jak zastosowanie kratki wpływa na kontrast obrazu?", a: "Podnosi go około 3-4 krotnie", o: ["Zmniejsza go", "Nie ma wpływu", "Powoduje zanik kontrastu"], e: "Eliminacja szumu znacznie poprawia jakość obrazu." },
+    { q: "Jak zastosowanie kratki wpływa na dawkę dla pacjenta?", a: "Zwiększa dawkę", o: ["Zmniejsza dawkę", "Nie ma wpływu", "Eliminuje dawkę"], e: "Aby uzyskać dobry obraz z kratką, trzeba użyć większych parametrów ekspozycji." },
+    { q: "Co określa współczynnik Bucky?", a: "Zwiększenie dawki przy użyciu kratki", o: ["Prędkość obrotu anody", "Czułość luminoforu", "Grubość filtra"], e: "Jest to stosunek dawek z kratką i bez niej." },
+    { q: "Dla jakich obszarów współczynnik Bucky jest większy?", a: "Dla obszarów z przewagą tkanki miękkiej", o: ["Dla kości", "Dla płuc", "Dla małych dzieci"], e: "Tam silniej występuje zjawisko Comptona." },
+    { q: "Co należy zrobić przy prześwietlaniu dzieci poniżej 20 kg?", a: "Usunąć kratkę przeciwrozproszeniową", o: ["Zawsze stosować kratkę", "Zwiększyć mAs", "Zmniejszyć kV"], e: "U małych dzieci rozpraszanie jest małe, a rezygnacja z kratki chroni przed dawką." },
+    { q: "Co jest detektorem w radiografii pośredniej CR?", a: "Pamięciowa płyta obrazowa z luminoforem PSP", o: ["Klisza filmowa", "Matryca krzemowa", "Lampa rtg"], e: "PSP to Photostimulable Storage Phosphor." },
+    { q: "Gdzie umieszczona jest płyta obrazowa w systemie CR?", a: "W kasecie", o: ["Wewnątrz lampy", "Na monitorze", "W czytniku laserowym"], e: "Kaseta CR wygląda podobnie do analogowej." },
+    { q: "Co powstaje w luminoforze podczas ekspozycji rtg?", a: "Obraz utajony", o: ["Obraz gotowy", "Ciepło", "Prąd elektryczny"], e: "Energia jest 'zdeponowana' w materiale płyty." },
+    { q: "Jak ujawnia się obraz z płyty CR?", a: "W czytniku skanującym wiązką laserową", o: ["W ciemni chemicznej", "Pod mikroskopem", "Przez zanurzenie w wodzie"], e: "Laser stymuluje emisję światła z płyty." },
+    { q: "Co dzieje się z płytą CR po odczycie?", a: "Jest kasowana silnym światłem i używana ponownie", o: ["Jest wyrzucana", "Musi odpoczywać 24h", "Jest laminowana"], e: "Płyty CR są wielorazowego użytku." },
+    { q: "Co oznacza skrót DR?", a: "Radiografia bezpośrednia", o: ["Radiografia cyfrowa pośrednia", "Detekcja rtg", "Dawka rentgenowska"], e: "Digital Radiography – obraz jest dostępny natychmiast." },
+    { q: "Głównym elementem detektora DR jest:", a: "Matryca amorficznego krzemu  lub selenu", o: ["Płyta luminoforowa", "Klisza ołowiana", "Filtr miedziany"], e: "To matryca tranzystorów lub diod." },
+    { q: "Za co odpowiada jeden element regulacyjny w matrycy DR?", a: "Za jeden piksel obrazu", o: ["Za całe zdjęcie", "Za kolor zdjęcia", "Za dawkę promieniowania"], e: "Matryca składa się z milionów takich elementów." },
+    { q: "Co pozwala na dokumentowanie obrazów ruchomych (fluoroskopię)?", a: "Szybki proces odczytywania w systemie DR", o: ["Użycie kliszy rtg", "Wolne skanowanie laserem", "Zwiększenie filtra"], e: "Dzięki szybkości matryc cyfrowych możemy widzieć ruch." },
+    { q: "Dlaczego warstwa krzemu w DR jest pokryta scyntylatorem?", a: "Krzem sam nie jest wystarczająco czuły na promieniowanie X", o: ["Aby chronić krzem przed kurzem", "Aby obraz był kolorowy", "Aby schłodzić detektor"], e: "Scyntylator zamienia promienie X na światło, które krzem 'widzi'." },
+    { q: "Co jest przykładem materiału scyntylacyjnego?", a: "Jodek cezu", o: ["Wolfram", "Ołów", "Aluminium"], e: "CsI to popularny scyntylator w detektorach DR." },
+    { q: "Wymień zaletę DR w stomatologii:", a: "Natychmiastowy odczyt obrazu", o: ["Możliwość zginania czujnika", "Niska cena", "Duża grubość czujnika"], e: "Wśród zalet są też wysoka dynamika i mniejsza dawka." },
+    { q: "Jaka jest wada detektorów DR w stomatologii?", a: "Są grubsze i mniej elastyczne niż płytki fosforowe", o: ["Dają słaby obraz", "Są jednorazowe", "Wymagają ciemni"], e: "Ich budowa jest sztywna ze względu na elektronikę." },
+    { q: "Podaj wzór na dawkę pochłoniętą (D):", a: "D = E / m", o: ["D = m * c", "D = E + m", "D = E / t"], e: "Jest to energia (E) podzielona przez masę (m)." },
+    { q: "Jaka jest jednostka dawki pochłoniętej?", a: "Grej [Gy]", o: ["Siwert [Sv]", "Bekerel [Bq]", "Kilogram [kg]"], e: "1 Gy = 1 J/kg." },
+    { q: "Co to jest dawka równoważna (H)?", a: "Dawka pochłonięta z uwzględnieniem rodzaju promieniowania", o: ["Suma wszystkich dawek", "Dawka mierzona w powietrzu", "Energia elektronów"], e: "Uwzględnia ona szkodliwość biologiczną danej cząstki." },
+    { q: "Podaj wzór na dawkę równoważną:", a: "H = wR * D", o: ["H = wT * D", "H = E / m", "H = D / wR"], e: "wR to czynnik wagowy promieniowania." },
+    { q: "Jaka jest jednostka dawki równoważnej?", a: "Siwert [Sv]", o: ["Grej [Gy]", "Wat [W]", "Amper [A]"], e: "Jednostka ta służy do celów ochrony radiologicznej." },
+    { q: "Ile wynosi czynnik wagowy (wR) dla promieniowania rtg?", a: "1", o: ["5", "10", "20"], e: "Dla promieniowania X współczynnik ten wynosi zawsze 1." },
+    { q: "Co to jest dawka skuteczna (efektywna) (E)?", a: "Suma dawek równoważnych z uwzględnieniem czułości tkanek", o: ["Dawka na skórę", "Maksymalna dawka lampy", "Dawka tła"], e: "Pozwala ocenić ryzyko dla całego ciała." },
+    { q: "Podaj wzór na dawkę skuteczną:", a: "E = suma (wT * HT)", o: ["E = wR * D", "E = E / m", "E = HT / wT"], e: "wT to czynnik wagowy tkanki lub narządu." },
+    { q: "Jaka jest jednostka dawki skutecznej?", a: "Siwert [Sv]", o: ["Grej [Gy]", "Jul [J]", "Kulomb [C]"], e: "Dawka skuteczna i równoważna mają tę samą jednostkę." },
+    { q: "Co pozwalają uwzględnić czynniki wagowe tkanek (wT)?", a: "Różne stopnie czułości narządów na promieniowanie", o: ["Wagę pacjenta", "Głębokość narządu", "Prędkość metabolizmu"], e: "Różne tkanki mają różną szansę na wywołanie skutków stochastycznych." },
+    { q: "Która dyrektywa ustaliła nowe czynniki wagowe?", a: "Eurodyrektywa 2013/59/EURATOM", o: ["Dyrektywa 1995/X", "Ustawa o atomistyce", "Norma ISO 9001"], e: "" },
+    { q: "Dla jakiego narządu dyrektywa PODNIOSŁA współczynnik wagowy?", a: "Dla piersi", o: ["Dla gonad", "Dla tarczycy", "Dla skóry"], e: "Badania wykazały większą czułość tej tkanki." },
+    { q: "Dla jakiego narządu dyrektywa OBNIŻYŁA współczynnik wagowy?", a: "Dla gonad", o: ["Dla płuc", "Dla piersi", "Dla przełyku"], e: "To jedna z kluczowych zmian w przepisach." },
+    { q: "Ile wynosi współczynnik wT dla płuc?", a: "0,12", o: ["0,04", "0,08", "0,01"], e: "Płuca należą do grupy najbardziej wrażliwych narządów." },
+    { q: "Ile wynosi współczynnik wT dla tarczycy?", a: "0,04", o: ["0,12", "0,08", "0,01"], e: "Tarczyca ma niższą wagę niż np. szpik czy płuca." },
+    { q: "Ile wynosi współczynnik wT dla przełyku?", a: "0,04", o: ["0,12", "0,01", "0,08"], e: "Podobnie do tarczycy." },
+    { q: "Ile wynosi współczynnik wT dla skóry?", a: "0,01", o: ["0,04", "0,08", "0,12"], e: "Skóra ma najniższy współczynnik wagowy w zestawieniu." },
+    { q: "Co to jest promieniowanie tła?", a: "Promieniowanie ze źródeł obecnych w przyrodzie na stałe", o: ["Promieniowanie rozproszone od pacjenta", "Szum na ekranie monitora", "Światło w gabinecie"], e: "Stanowi ono główną część rocznej dawki dla ludzi." },
+    { q: "Skąd pochodzi promieniotwórczość naturalna?", a: "Z pierwiastków w glebie, skałach, radonu i kosmosu", o: ["Z elektrowni jądrowych", "Z aparatów rtg", "Z telefonów komórkowych"], e: "Są to źródła naturalne, niezależne od człowieka." },
+    { q: "Co jest GŁÓWNYM źródłem promieniowania tła?", a: "Radon wydzielany ze skorupy ziemskiej", o: ["Promieniowanie kosmiczne", "Diagnostyka medyczna", "Potas w bananach"], e: "Radon odpowiada za ponad 31% rocznej dawki skutecznej." },
+    { q: "Ile wynosi średni poziom dawki od tła w Polsce?", a: "Ok. 2,5 mSv rocznie", o: ["Ok. 1 mSv rocznie", "Ok. 10 mSv rocznie", "Ok. 3,86 mSv rocznie"], e: "To wartość pochodząca tylko ze źródeł naturalnych." },
+    { q: "Gdzie w Europie promieniowanie naturalne sięga 35 mSv/rok?", a: "W niektórych rejonach Norwegii i Szwecji", o: ["W Polsce", "W Niemczech", "We Włoszech"], e: "Zależy to od budowy geologicznej podłoża." },
+    { q: "W jakim miejscu na świecie dawka roczna sięga 132 mSv?", a: "W  Iranie", o: ["W Czarnobylu", "W Nowym Jorku", "W Tokio"], e: "Jest to rekordowa wartość " },
+    { q: "Czy w rejonach o wysokim tle stwierdzono więcej nowotworów?", a: "Nie stwierdzono zwiększonej liczby nowotworów", o: ["Tak, jest ich znacznie więcej", "Tak, ale tylko u dzieci", "Nie prowadzono takich badań"], e: "Żywe komórki mają zdolność regeneracji uszkodzeń radiacyjnych." },
+    { q: "Dzięki czemu komórki potrafią naprawiać skutki promieniowania?", a: "Dzięki naturalnej zdolności regeneracji nabytej w ewolucji", o: ["Dzięki witaminom", "Dzięki ołowianym fartuchom", "Dzięki unikaniu słońca"], e: "Ewolucja w obecności tła naturalnego wykształciła te mechanizmy." },
+    { q: "Jaka jest całkowita średnia roczna dawka w Polsce (naturalna + sztuczna)?", a: "Ok. 3,86 mSv", o: ["Ok. 2,5 mSv", "Ok. 1,4 mSv", "Ok. 10 mSv"], e: "Dane pochodzą z Raportu Państwowej Agencji Atomistyki." },
+    { q: "Ile procent dawki rocznej pochodzi ze źródeł naturalnych?", a: "63,5%", o: ["36,5%", "50%", "90%"], e: "Większość promieniowania, które otrzymujemy, jest naturalna." },
+    { q: "Ile procent dawki rocznej pochodzi ze źródeł sztucznych?", a: "36,5%", o: ["63,5%", "10%", "1,4%"], e: "Głównie z diagnostyki medycznej." },
+    { q: "Co ma największy udział (1,4 mSv) w źródłach sztucznych?", a: "Diagnostyka medyczna", o: ["Awarie elektrowni", "Odpady przemysłowe", "Loty samolotem"], e: "Medycyna to aż 36,2% całkowitej dawki rocznej." },
+    { q: "Ile wynosi dawka od radonu w rocznym zestawieniu?", a: "1,2 mSv", o: ["0,48 mSv", "2,5 mSv", "1,4 mSv"], e: "To największa składowa tła naturalnego." },
+    { q: "Ile wynosi dawka od promieniowania kosmicznego w Polsce?", a: "0,39 mSv", o: ["1,2 mSv", "0,12 mSv", "0,001 mSv"], e: "Zgodnie z infografiką z Twojego pliku." },
+    { q: "Dawka mierzona przy stałym napięciu wraz ze wzrostem mAs:", a: "Rośnie", o: ["Maleje", "Nie zmienia się", "Znika"], e: "Więcej mAs to więcej elektronów i więcej fotonów." },
+    { q: "Kratka przeciwrozproszeniowa eliminuje zjawisko:", a: "Comptona", o: ["Fotoelektryczne", "Termoemisji", "Hamowania"], e: "Kratka wycina fotony rozproszone comptonowsko." },
+    { q: "Dawka przy zastosowaniu kratki przeciwrozproszeniowej jest:", a: "Kilka razy większa", o: ["Taka sama", "Kilka razy mniejsza", "Zerowa"], e: "Kratka wymaga zwiększenia parametrów ekspozycji." },
+    { q: "Ile wynosi wR dla promieni alfa?", a: "20 ", o: ["1", "5", "0"], e: "wR promieniowania alfa zawsze wynosi 20" },
+    { q: "Czy promieniowanie rentgenowskie widać gołym okiem?", a: "Nie, jest niewidzialne", o: ["Tak, ma niebieski kolor", "Tak, jeśli jest silne", "Tak, w ciemności"], e: "To fala poza zakresem światła widzialnego." },
+    { q: "Co to jest 'obraz rtg' na kasecie analogowej?", a: "Zjawisko zaczernienia materiału światłoczułego", o: ["Obraz cyfrowy", "Obraz utajony w luminoforze", "Ciepło"], e: "W starych systemach fotony padały na film fotograficzny." },
+    { q: "Co to jest PSP?", a: "Luminofor pamięciowy", o: ["Płyta ołowiana", "Zasilacz lampy", "Program do zdjęć"], e: "To kluczowy materiał płyt CR." },
+    { q: "W systemie DR odczytywanie informacji następuje w:", a: "Matrycy", o: ["Skanerze laserowym", "Ciemni", "Lampie"], e: "Elektronika matrycy odczytuje sygnał bezpośrednio." },
+    { q: "Jakie są zalety systemów cyfrowych wymienione w tekście?", a: "Wysoka dynamika i możliwość obróbki obrazu", o: ["Niska cena", "Konieczność używania kaset", "Duża waga"], e: "Obraz cyfrowy pozwala na znacznie więcej niż tradycyjny." },
+    { q: "Co skraca czas ekspozycji w systemach cyfrowych?", a: "Wysoka czułość detektorów", o: ["Mocniejsza lampa", "Brak filtrów", "Grubszy pacjent"], e: "Czuły detektor potrzebuje mniej fotonów do stworzenia obrazu." },
+    { q: "Który pierwiastek w kościach silnie pochłania promienie?", a: "Wapń (Ca)", o: ["Wodór (H)", "Tlen (O)", "Węgiel (C)"], e: "Wapń ma wyższą liczbę atomową." },
+    { q: "Czym skutkuje brak filtracji wiązki?", a: "Niepotrzebnym napromieniowaniem skóry pacjenta", o: ["Zbyt ciemnym obrazem", "Zniszczeniem lampy", "Poprawą kontrastu"], e: "Filtry chronią pacjenta przed bezużyteczną dawką." },
+    { q: "Co się dzieje z elektronem po efekcie fotoelektrycznym?", a: "Zostaje wyrzucony poza obręb atomu", o: ["Zostaje w atomie", "Znika", "Zmienia się w foton"], e: "Zostaje mu przekazana energia kinetyczna fotonu." },
+    { q: "Energia rozproszonego fotonu (Compton) jest najmniejsza przy:", a: "Rozpraszaniu wstecz", o: ["Rozpraszaniu na wprost", "Bocznej emisji", "Nie zmienia się"], e: "Zależy to od kąta zderzenia." },
+    { q: "Jakie paski stosuje się w kratkach?", a: "Ołowiane", o: ["Miedziane", "Plastikowe", "Szklane"], e: "Ołów najlepiej blokuje promieniowanie rozproszone." },
+    { q: "Co to jest krzem amorficzny (a-Si)?", a: "Materiał matrycy w detektorach DR", o: ["Materiał anody", "Rodzaj filtra", "Budulec kości"], e: "Krzem przetwarza sygnał w matrycy." },
+    { q: "Czy promieniowanie kosmiczne to źródło sztuczne?", a: "Nie, to źródło naturalne", o: ["Tak", "Zależy od wysokości", "Tylko w samolocie"], e: "Pochodzi z kosmosu i słońca." },
+    { q: "Średnia dawka skuteczna od tła w Polsce to:", a: "2,5 mSv", o: ["1,2 mSv", "3,86 mSv", "1,4 mSv"], e: "" }
+];
+
+let score = 0;
+let answered = 0;
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+const container = document.getElementById('quiz-container');
+
+quizData.forEach((item, index) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    
+    const qText = document.createElement('div');
+    qText.className = 'question-text';
+    qText.innerText = `${index + 1}. ${item.q}`;
+    card.appendChild(qText);
+    
+    const options = shuffle([item.a, ...item.o]);
+    const explanation = document.createElement('div');
+    explanation.className = 'explanation';
+    explanation.innerText = item.e;
+
+    options.forEach(opt => {
+        const btn = document.createElement('div');
+        btn.className = 'option';
+        btn.innerText = opt;
+        btn.onclick = () => {
+            if (card.classList.contains('locked')) return;
+            card.classList.add('locked');
+            answered++;
+            
+            if (opt === item.a) {
+                btn.classList.add('correct');
+                score++;
+            } else {
+                btn.classList.add('incorrect');
+                Array.from(card.querySelectorAll('.option')).forEach(b => {
+                    if (b.innerText === item.a) b.classList.add('correct');
+                });
+            }
+            explanation.style.display = 'block';
+            document.getElementById('stats').innerText = `Postęp: ${answered} / 115 | Wynik: ${score}`;
+        };
+        card.appendChild(btn);
+    });
+    
+    card.appendChild(explanation);
+    container.appendChild(card);
+});
+</script>
+
+</body>
+</html>
